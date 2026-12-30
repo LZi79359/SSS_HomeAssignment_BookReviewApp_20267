@@ -11,11 +11,11 @@ class Review extends Model
 
     protected $fillable = ['user_id', 'book_id', 'rating', 'comment'];
 
-    public function users() {
+    public function user() {
         return $this->belongsTo(User::class);
     }
 
-    public function books() {
+    public function book() {
         return $this->belongsTo(Book::class);
     }
 }
