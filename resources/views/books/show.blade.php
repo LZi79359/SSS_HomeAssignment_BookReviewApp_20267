@@ -40,7 +40,11 @@
               <p class="description">{{ $book->description }}</p>
               <div class="d-flex flex-wrap">
                 <a class="btn btn-primary mr-2 mb-2" href="{{ route('books.edit', ['id' => $book->id]) }}">Edit book</a>
-                <button class="btn btn-outline-danger mb-2" type="button" data-toggle="modal" data-target="#delete-book">Delete book</button>
+                <form onsubmit="return confirm('Are you sure you want to delete this book?')" action="{{ route('books.destroy', $book->id) }}" method="POST">
+                  @csrf
+                  @method('DELETE')
+                  <button class="btn btn-outline-danger mb-2" type="submit" >Delete book</button>
+                </form>
               </div>
             </div>
           </div>
