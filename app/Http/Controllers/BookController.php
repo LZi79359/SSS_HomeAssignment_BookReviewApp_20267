@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use App\Models\Book;
 use App\Models\Genre;
 use App\Models\User;
@@ -30,5 +31,43 @@ class BookController extends Controller
         $book = Book::findOrFail($id);
         $genres = Genre::orderBy('genre')->pluck('genre', 'id');
         return view('books.edit', compact('genres', 'book'));
+    }
+
+    function store(Request $request) {
+        if(is_string($request->input('isbn'))) {
+            $isbn = str_replace(['-', ' '], '', $request->input('isbn'));
+            $isbn = strtoupper($isbn);
+            $request->merge(['isbn' => $isbn]);
+        }
+        $validated = $request->validate([
+            'isbn' => [
+                'required',
+                'string',
+                'regex:/^(?:[0-9]{9}[0-9X]|[0-9]{13})$/',
+                'unique:books,isbn'
+            ], //array used as regex has '|' (checks isbn format either isbn 10 or 13 are accepted)
+            'title'=>'required|string|max:255',
+            'author'=>'required|string|max:255',
+            'series'=>'nullable|string|max:255',
+            'volume'=>'nullable|integer|min:1',
+            'description'=>'nullable|string',
+            'genres'=>'nullable|array',
+            'genres.*'=>'integer|exists:genres,id',
+            'new_genres'=>'nullable|string|max:255'
+        ]);
+        $newBook = Book::create(Arr::only($validated, ['isbn', 'title', 'author', 'series', 'volume', 'description']));
+        $genreIds = $validated['genres'] ?? [];
+        $new_genres = $validated['new_genres'] ?? '';
+        if ($new_genres){
+            $newGenres = explode(',', $new_genres);
+            foreach ($newGenres as $index => $genre) {
+                $genreName = trim($genre);
+                if($genreName === '') continue;
+                $genre = Genre::firstOrCreate(['genre'=>$genreName]);
+                if(!in_array($genre->id, $genreIds)) $genreIds[] = $genre->id;
+            }
+        };
+        $newBook->genres()->sync($genreIds);
+        return redirect()->route('books.show', ['id' => $newBook->id])->with('message', 'Book has been added successfully!');
     }
 }
