@@ -121,32 +121,48 @@
             <h2 class="h4 mb-0" id="add-review-title">Write a review</h2>
           </div>
           <div class="card-body">
-            <form>
+            <form method="POST" action="{{ route('reviews.store', $book->id) }}">
+              @csrf
               <div class="form-row">
                 <div class="form-group col-sm-8">
                   <label for="new-reviewer">Reviewer</label>
-                  <select class="custom-select" id="new-reviewer" name="user_id" required>
+                  <select class="custom-select @error('user_id') is-invalid @enderror" id="new-reviewer" name="user_id" required>
                     <option value="" selected>Select a reviewer</option>
                     @foreach ($reviewers as $reviewer)
-                      <option value="{{ $reviewer->id }}">{{ $reviewer->first_name }} {{ $reviewer->last_name }}</option>
+                      <option {{ $reviewer->id == old('user_id') ? 'selected' : '' }} value="{{ $reviewer->id }}">{{ $reviewer->first_name }} {{ $reviewer->last_name }}</option>
                     @endforeach
                   </select>
+                  @error('user_id')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
                 </div>
                 <div class="form-group col-sm-4">
                     <label for="new-rating">Rating (1–10)</label>
-                    <select class="custom-select" name="rating" id="new-rating" required>
+                    <select class="custom-select @error('rating') is-invalid @enderror" name="rating" id="new-rating" required>
                     <option value="" selected>Select rating</option>
                     @for ($rating = 1; $rating <= 10; $rating++)
-                      <option value="{{ $rating }}">{{ $rating }}</option>
+                      <option {{ $rating == old('rating') ? 'selected' : '' }} value="{{ $rating }}">{{ $rating }}</option>
                     @endfor
                   </select>
+                  @error('rating')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                      </div>
+                  @enderror
                 </div>
               </div>
               <div class="form-group">
                 <label for="new-comment">Comment</label>
-                <textarea class="form-control" id="new-comment" name="comment" rows="4" placeholder="Share your thoughts about this book" required></textarea>
+                <textarea class="form-control @error('comment') is-invalid @enderror" id="new-comment" name="comment" rows="4" placeholder="Share your thoughts about this book" required>{{ old('comment') }}</textarea>
+                @error('comment')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                      </div>
+                @enderror
               </div>
-              <button type="button" class="btn btn-primary">Add review</button>
+              <button type="submit" class="btn btn-primary">Add review</button>
             </form>
           </div>
         </section>
