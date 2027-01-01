@@ -25,6 +25,14 @@
     </div>
   </nav>
 
+  @if (session()->has('message'))
+    <div class="container mt-3">
+        <div class="alert alert-success" role="alert">
+            {{ session('message') }}
+        </div>
+    </div>`
+  @endif
+
   @yield('content')
 
   <!-- Original local Bootstrap 4.3.1 dependencies. No application scripts. -->

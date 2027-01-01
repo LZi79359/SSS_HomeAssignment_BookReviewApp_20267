@@ -108,7 +108,7 @@ class BookController extends Controller
             }
         };
         $book->genres()->sync($genreIds);
-        return redirect()->route('books.show', ['id' => $book->id])->with('message', 'Book has been added successfully!');
+        return redirect()->route('books.show', ['id' => $book->id])->with('message', 'Book has been updated successfully!');
     }
 
     function destroy($id) {
