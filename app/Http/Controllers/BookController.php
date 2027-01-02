@@ -12,7 +12,7 @@ use App\Models\User;
 class BookController extends Controller
 {
     function index(Request $request) {
-        $booksQuery = Book::query()->withAvg('reviews', 'rating')->withCount('reviews');
+        $booksQuery = Book::query()->with('genres')->withAvg('reviews', 'rating')->withCount('reviews');
         $genres = Genre::orderBy('genre')->pluck('genre', 'id');
         if($request->filled('search')) {
             $search = $request->input('search');

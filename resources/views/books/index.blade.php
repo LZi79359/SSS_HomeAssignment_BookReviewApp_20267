@@ -61,7 +61,7 @@
                 <span class="genre">{{ $genre->genre }}</span>
                @endforeach 
               </div>
-              <div class="rating-line"><span class="rating"> @if ($book->reviews->count())<span class="rating-star" aria-hidden="true">★</span> {{ $book->reviews->avg('rating') }} <span class="rating-scale"> / 10</span></span>@endif<span class="review-count ml-2"> {{ $book->reviews->count() }} reviews</span></div>
+              <div class="rating-line"><span class="rating"> @if ($book->reviews_count)<span class="rating-star" aria-hidden="true">★</span> {{ $book->reviews_avg_rating }} <span class="rating-scale"> / 10</span></span>@endif<span class="review-count ml-2"> {{ $book->reviews_count }} reviews</span></div>
             </div>
             <div class="card-footer">
               <a href="{{ route('books.show', ['id' => $book->id]) }}" class="btn btn-outline-primary btn-block" aria-label="{{ $book->title }} details">View details</a>
@@ -71,7 +71,7 @@
         @endforeach
       </div>
       @else
-        <br><p>There are currently no books</p>
+        <br><p>No books match your search.</p>
       @endif
     </div>
   </main>
