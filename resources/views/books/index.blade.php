@@ -10,28 +10,38 @@
         </div>
         <a href="{{ route('books.create') }}" class="btn btn-primary mb-2">+ Add book</a>
       </div>
-      <!-- Controls are visual examples only; connect filtering during integration. -->
       <section class="card catalogue-controls" aria-label="Catalogue filters">
         <div class="card-body">
-          <form>
+          <form method="GET" action="{{ route('books.index') }}">
             <div class="form-row align-items-end">
               <div class="form-group col-md-4">
                 <label for="search">Search books</label>
-                <input type="search" class="form-control" id="search" name="search" placeholder="Title, author or ISBN">
+                <input type="search" class="form-control" id="search" name="search" placeholder="Title, author or ISBN" value="{{ request('search') }}">
               </div>
               <div class="form-group col-sm-6 col-md-3">
                 <label for="genre">Genre</label>
-                <select id="genre" name="genre" class="custom-select"><option value="">All genres</option></select>
+                <select id="genre" name="genre" class="custom-select">
+                  <option value="">All genres</option>
+                  @foreach($genres as $id => $genre)
+                    <option @selected(request('genre') == $id) value="{{ $id }}">{{ $genre }}</option>
+                  @endforeach
+                </select>
               </div>
               <div class="form-group col-sm-6 col-md-3">
                 <label for="sort">Sort by</label>
                 <select id="sort" name="sort" class="custom-select">
-                  <option>Recently added</option><option>Title A–Z</option><option>Title Z–A</option><option>Highest rating</option><option>Most reviewed</option>
+                  <option value="recent" @selected(request('sort') == 'recent') >Recently added</option>
+                  <option value="title_asc" @selected(request('sort') == 'title_asc') >Title A–Z</option>
+                  <option value="title_desc" @selected(request('sort') == 'title_desc') >Title Z–A</option>
+                  <option value="rating_desc" @selected(request('sort') == 'rating_desc') >Highest rating</option>
+                  <option value="reviews_desc" @selected(request('sort') == 'reviews_desc') >Most reviewed</option>
                 </select>
               </div>
-              <div class="form-group col-md-2"><button type="button" class="btn btn-primary btn-block px-2">Apply</button></div>
+              <div class="form-group col-md-2">
+                <button type="submit" class="btn btn-primary btn-block px-2">Apply</button>
+              </div>
             </div>
-            <button type="reset" class="btn btn-sm btn-outline-secondary">Reset filters</button>
+            <a href="{{ route('books.index') }}" class="btn btn-sm btn-outline-secondary">Reset filters</a>
           </form>
         </div>
       </section>
