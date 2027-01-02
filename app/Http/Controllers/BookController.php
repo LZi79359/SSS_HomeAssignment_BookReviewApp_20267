@@ -11,9 +11,40 @@ use App\Models\User;
 
 class BookController extends Controller
 {
-    function index() {
-        $books = Book::all();
-        return view('books.index', compact('books'));
+    function index(Request $request) {
+        $booksQuery = Book::query()->with('genres')->withAvg('reviews', 'rating')->withCount('reviews');
+        $genres = Genre::orderBy('genre')->pluck('genre', 'id');
+        if($request->filled('search')) {
+            $search = $request->input('search');
+            $booksQuery->where(function ($query) use ($search) {
+                $query->where('title', 'LIKE','%'.$search.'%')->orWhere('author', 'LIKE', '%'.$search.'%')->orWhere('isbn', 'LIKE', '%'.$search.'%');
+                });
+        }
+        if($request->filled('genre')) {
+            $genre = $request->input('genre');
+            $booksQuery->whereHas('genres', function ($query) use ($genre) {
+                $query->where('genres.id', $genre);
+            });
+        }
+        switch($request->input('sort')) {
+            default: // recent
+                $booksQuery->orderBy('created_at', 'DESC');
+                break;
+            case 'title_asc':
+                $booksQuery->orderBy('title');
+                break;
+            case 'title_desc':
+                $booksQuery->orderBy('title', 'DESC');
+                break;
+            case 'rating_desc':
+                $booksQuery->orderby('reviews_avg_rating', 'DESC');
+                break;
+            case 'reviews_desc':
+                $booksQuery->orderby('reviews_count', 'DESC');
+                break;
+        }
+        $books = $booksQuery->get();
+        return view('books.index', compact('books', 'genres'));
     }
 
     function create() {
